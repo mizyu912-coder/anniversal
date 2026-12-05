@@ -8,7 +8,7 @@ import { getChildren, getEntities, getEntity, getSameYear } from "@/lib/data";
 import { formatDate, isMilestone, nextMilestone } from "@/lib/anniv";
 import { BASE_KINDS, ENTITY_TYPES } from "@/lib/types";
 import type { Entity } from "@/lib/types";
-import { BUILD_YEAR, SITE_URL, YEAR_FROM, YEAR_TO } from "@/lib/site";
+import { BUILD_YEAR, FEATURE_YEARS, MILESTONES, SITE_URL, YEAR_FROM, YEAR_TO } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -188,7 +188,9 @@ export default async function EntityPage({ params }: Props) {
                 <span className="date">
                   {x.y >= YEAR_FROM && x.y <= YEAR_TO ? <Link href={`/year/${x.y}/`}>{x.y}年</Link> : `${x.y}年`}
                 </span>
-                <span className="nth milestone">{x.n}周年</span>
+                <span className="nth milestone">
+                  {MILESTONES.includes(x.n) && FEATURE_YEARS.includes(x.y) ? <Link href={`/milestone/${x.n}/${x.y}/`}>{x.n}周年</Link> : `${x.n}周年`}
+                </span>
                 <span className="name">
                   {BASE_KINDS[x.kind]}
                   {x.month ? `（${x.month}月${x.day ? `${x.day}日` : ""}）` : ""}

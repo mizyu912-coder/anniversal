@@ -3,7 +3,8 @@ import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import JsonLd from "@/components/JsonLd";
-import { itemListLd } from "@/lib/seo";
+import { itemListLd, wareki } from "@/lib/seo";
+import { faqLd, milestoneList } from "@/lib/milestone";
 import { getEntities } from "@/lib/data";
 import { anniversariesInYear, sortByPop } from "@/lib/anniv";
 import { featureTypes } from "@/lib/feature";
@@ -18,6 +19,9 @@ export function generateStaticParams() {
   return FEATURE_YEARS.map((y) => ({ year: String(y) }));
 }
 
+/** タイトルやFAQで「作品」として挙げる種別 */
+const WORK_TYPES: EntityType[] = ["manga", "anime", "game", "movie"];
+
 const label = (t: EntityType) => (t === "company" ? "上場企業" : ENTITY_TYPES[t]);
 const when = (a: Anniversary) => `${a.baseYear}年${a.month ? `${a.month}月` : ""}${a.day ? `${a.day}日` : ""}`;
 
@@ -25,7 +29,7 @@ const when = (a: Anniversary) => `${a.baseYear}年${a.month ? `${a.month}月` : 
 function picks(year: number) {
   const all = anniversariesInYear(getEntities(), year).filter((a) => a.n >= 10 && a.n % 5 === 0);
   const byType = new Map<EntityType, Anniversary[]>();
-  for (const t of featureTypes()) byType.set(t, sortByPop(all.filter((a) => a.type === t)).slice(0, 8));
+  for (const t of featureTypes()) byType.set(t, sortByPop(all.filter((a) => a.type === t)).slice(0, 10));
   // 節目別（大きい順）。企業の設立・上場が両方入らないよう1社1回に
   const byN = new Map<number, Anniversary[]>();
   for (const n of [...new Set(all.map((a) => a.n))].filter((n) => MILESTONES.includes(n)).sort((a, b) => b - a)) {
@@ -40,10 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const year = +(await params).year;
   const { top, all } = picks(year);
   // タイトルには企業より作品を出す（検索されやすいため）
-  const head = sortByPop(all.filter((a) => a.type !== "company"))[0] ?? top[0];
+  const head = sortByPop(all.filter((a) => WORK_TYPES.includes(a.type)))[0] ?? top[0];
   return {
-    title: `${year}年に周年を迎える作品・ブランド・企業まとめ${head ? `｜${head.name}${head.n}周年ほか` : ""}`,
-    description: `${year}年は${top.slice(0, 3).map((a) => `${a.name}が${a.n}周年`).join("、")}。漫画・アニメ・ゲーム・映画・ブランド・ミュージシャン・上場企業の節目をジャンル別に紹介します。`,
+    // 「2027年 周年」「2027年 30周年 アニメ」などの検索を想定し、年・節目・ジャンルを前半に入れる
+    title: `【${year}年】周年を迎える作品まとめ｜${head ? `${head.name}${head.n}周年ほか ` : ""}アニメ・漫画・ゲーム・企業の節目`,
+    description: `${year}年に10周年・20周年・30周年・50周年などを迎える作品・ブランド・企業を${all.length}件から厳選。${top.slice(0, 3).map((a) => `${a.name}が${a.n}周年`).join("、")}。漫画・アニメ・ゲーム・映画・ブランド・ミュージシャン・上場企業をジャンル別・節目別に紹介します。`,
     alternates: { canonical: `/matome/${year}/` },
   };
 }
@@ -53,6 +58,27 @@ export default async function MatomePage({ params }: Props) {
   const { all, byType, byN, top } = picks(year);
   const types = [...byType.entries()].filter(([, list]) => list.length > 0);
   const big = sortByPop(all.filter((a) => a.n >= 50)).slice(0, 6);
+  // 節目ごとの早見表（何年に始まったものが何周年か）
+  const table = MILESTONES.map((n) => ({ n, base: year - n, list: milestoneList(year, n) }));
+  const faq = [
+    ...[30, 20, 10, 50]
+      .map((n) => table.find((r) => r.n === n)!)
+      .map((r) => {
+        const names = r.list.filter((a) => WORK_TYPES.includes(a.type)).slice(0, 5).map((a) => a.name);
+        return {
+          q: `${year}年に${r.n}周年を迎える作品は？`,
+          a: `${r.base}年（${wareki(r.base)}）に始まった・発売された作品が${r.n}周年を迎えます。${names.length ? `主なものは${names.join("、")}など` : "該当するデータはまだありません"}。`,
+        };
+      }),
+    {
+      q: `${year}年に100周年を迎える企業・ブランドは？`,
+      a: (() => {
+        const r = table.find((r) => r.n === 100)!;
+        const names = r.list.filter((a) => a.type === "company" || a.type === "brand").slice(0, 5).map((a) => a.name);
+        return `${r.base}年（${wareki(r.base)}）に創業・設立したものが100周年です。${names.length ? `主なものは${names.join("、")}など` : "該当するデータはまだありません"}。`;
+      })(),
+    },
+  ];
   return (
     <article className="article">
       <Breadcrumb items={[[`${year}年`, `/year/${year}/`], ["まとめ"]]} />
@@ -69,10 +95,14 @@ export default async function MatomePage({ params }: Props) {
         を迎えるなど、節目の年を迎える作品やブランドがそろっています。ここでは10周年以上の大きな節目をジャンル別に紹介します。
       </p>
 
+      <JsonLd data={faqLd(faq)} />
       <JsonLd data={itemListLd(`${year}年に周年を迎える主な作品・ブランド・企業`, sortByPop(all).map((a) => ({ name: `${a.name}（${a.n}周年）`, href: `/e/${a.entityId}/` })))} />
       <nav className="month-index" aria-label="目次">
         <h2>目次</h2>
         <ul>
+          <li>
+            <a href="#table">早見表</a>
+          </li>
           {types.map(([t]) => (
             <li key={t}>
               <a href={`#${t}`}>{label(t)}</a>
@@ -83,6 +113,9 @@ export default async function MatomePage({ params }: Props) {
               <a href={`#n${n}`}>{n}周年</a>
             </li>
           ))}
+          <li>
+            <a href="#faq">よくある質問</a>
+          </li>
         </ul>
       </nav>
 
@@ -96,6 +129,43 @@ export default async function MatomePage({ params }: Props) {
           ))}
         </ul>
       </nav>
+
+      <section className="card" id="table">
+        <h2>{year}年の周年早見表（何年生まれが何周年？）</h2>
+        <div className="table-wrap">
+          <table className="quick-table">
+            <thead>
+              <tr>
+                <th>節目</th>
+                <th>起算の年</th>
+                <th>件数</th>
+                <th>主な作品・ブランド</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.map((r) => (
+                <tr key={r.n}>
+                  <th>
+                    <Link href={`/milestone/${r.n}/${year}/`}>{r.n}周年</Link>
+                  </th>
+                  <td>
+                    {r.base}年<small>（{wareki(r.base)}）</small>
+                  </td>
+                  <td>{r.list.length}件</td>
+                  <td>
+                    {r.list.slice(0, 3).map((a, i) => (
+                      <span key={a.entityId}>
+                        {i > 0 && "、"}
+                        <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {big.length > 0 && (
         <section className="card">
@@ -155,11 +225,36 @@ export default async function MatomePage({ params }: Props) {
           </ul>
           {MILESTONES.includes(n) && (
             <p className="more">
-              <Link href={`/milestone/${n}/`}>{n}周年を迎えるものをもっと見る</Link>
+              <Link href={`/milestone/${n}/${year}/`}>
+                {year}年に{n}周年を迎えるものをすべて見る
+              </Link>
             </p>
           )}
         </section>
       ))}
+
+      <section className="card" id="faq">
+        <h2>よくある質問</h2>
+        <dl className="faq">
+          {faq.map(({ q, a }) => (
+            <div key={q}>
+              <dt>{q}</dt>
+              <dd>{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <nav className="month-index" aria-label="ほかの年のまとめ">
+        <h2>ほかの年のまとめ</h2>
+        <ul>
+          {FEATURE_YEARS.filter((y) => y !== year).map((y) => (
+            <li key={y}>
+              <Link href={`/matome/${y}/`}>{y}年の周年まとめ</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <AdSlot />
       <p className="muted small">

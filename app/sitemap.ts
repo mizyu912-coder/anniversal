@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getEntities } from "@/lib/data";
 import { FEATURE_YEARS, MILESTONES, SITE_URL, yearRange } from "@/lib/site";
 import { featureTypes } from "@/lib/feature";
+import { milestoneList } from "@/lib/milestone";
 import { allDays, bornByYear, bornTypePairs, bornYears, dayParam } from "@/lib/pages";
 import { ENTITY_TYPES } from "@/lib/types";
 
@@ -17,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const y of FEATURE_YEARS) pages.push(`/matome/${y}/`);
   pages.push("/milestone/");
   for (const n of MILESTONES) pages.push(`/milestone/${n}/`);
+  // 「2027年に30周年」など。該当が少なく noindex のページは載せない
+  for (const n of MILESTONES) for (const y of FEATURE_YEARS) if (milestoneList(y, n).length >= 3) pages.push(`/milestone/${n}/${y}/`);
   for (const y of FEATURE_YEARS) for (let m = 1; m <= 12; m++) pages.push(`/matome/${y}/${m}/`);
   for (const y of FEATURE_YEARS) for (const t of featureTypes()) pages.push(`/feature/${y}/${t}/`);
   for (const t of Object.keys(ENTITY_TYPES)) pages.push(`/type/${t}/`);

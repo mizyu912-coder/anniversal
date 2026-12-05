@@ -275,3 +275,22 @@ main > .search-input { width: calc(100% - 2 * max(16px, calc((100% - 1008px) / 2
 .month-index a.current { background: #15100a; color: #f3e3b6; }
 .spotlight-head h2 { text-wrap: balance; }
 @media (max-width: 640px) { .spotlight-head h2 { font-size: 1.12rem; letter-spacing: 0.04em; } }
+
+/* 周年早見表・よくある質問（まとめ記事） */
+.table-wrap { overflow-x: auto; }
+table.quick-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.quick-table th, table.quick-table td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+table.quick-table thead th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+table.quick-table tbody th { white-space: nowrap; font-family: var(--serif-ja); }
+table.quick-table td:nth-child(2), table.quick-table td:nth-child(3) { white-space: nowrap; }
+table.quick-table small { color: var(--muted); font-size: 0.78rem; }
+.faq { margin: 0; }
+.faq > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.faq dt { font-family: var(--serif-ja); font-weight: 600; margin-bottom: 4px; }
+.faq dt::before { content: "Q. "; color: var(--gold-dark); }
+.faq dd { margin: 0; color: var(--fg); font-size: 0.92rem; }
+@media (max-width: 600px) {
+  table.quick-table { font-size: 0.85rem; }
+  table.quick-table small { display: block; }
+  table.quick-table th:nth-child(3), table.quick-table td:nth-child(3) { display: none; }
+}
