@@ -10,21 +10,22 @@ const UA = "anniversal-data-import/0.1 (static site generator; GitHub Actions)";
 
 /**
  * where: 対象を絞る条件 / dateProps: 起算日のプロパティ（先頭優先、各プロパティ内は最も古い日付）
- * minLinks: 他言語版Wikipediaなどのリンク数の下限（知名度の目安）
+ * minLinks: 他言語版Wikipediaなどのリンク数の下限（知名度の目安。2026-12 に掲載数を増やすため引き下げ）
  */
 const TARGETS = [
-  { type: "manga", kind: "serialization", genre: "漫画", minLinks: 4, dateProps: ["P580", "P577"],
+  { type: "manga", kind: "serialization", genre: "漫画", minLinks: 3, dateProps: ["P580", "P577"],
     where: "?item wdt:P31 wd:Q21198342; wdt:P495 wd:Q17." },
-  { type: "anime", kind: "broadcast", genre: "テレビアニメ", minLinks: 4, dateProps: ["P580", "P577"],
+  { type: "anime", kind: "broadcast", genre: "テレビアニメ", minLinks: 3, dateProps: ["P580", "P577"],
     where: "?item wdt:P31 wd:Q63952888; wdt:P495 wd:Q17." },
-  { type: "game", kind: "release", genre: "ゲームソフト", minLinks: 8, dateProps: ["P577"],
+  { type: "game", kind: "release", genre: "ゲームソフト", minLinks: 5, dateProps: ["P577"],
     where: "?item wdt:P31 wd:Q7889; wdt:P495 wd:Q17." },
-  { type: "movie", kind: "premiere", genre: "映画", minLinks: 8, dateProps: ["P577"],
+  { type: "movie", kind: "premiere", genre: "映画", minLinks: 5, dateProps: ["P577"],
     where: "VALUES ?cls { wd:Q11424 wd:Q20650540 wd:Q202866 } ?item wdt:P31 ?cls; wdt:P495 wd:Q17; wdt:P364 wd:Q5287. FILTER NOT EXISTS { ?item wdt:P495 wd:Q30 }" },
-  { type: "musician", kind: "formation", genre: "グループ", minLinks: 8, dateProps: ["P571", "P2031"],
+  { type: "musician", kind: "formation", genre: "グループ", minLinks: 5, dateProps: ["P571", "P2031"],
     where: "VALUES ?cls { wd:Q215380 wd:Q5741069 wd:Q2088357 wd:Q9212979 } ?item wdt:P31 ?cls; wdt:P495 wd:Q17." },
-  { type: "musician", kind: "debut", genre: "ソロ", minLinks: 12, dateProps: ["P2031"],
-    where: "?item wdt:P31 wd:Q5; wdt:P27 wd:Q17; wdt:P1412 wd:Q5287; wdt:P106 wd:Q177220." },
+  // 職業: 歌手・シンガーソングライター・ミュージシャン
+  { type: "musician", kind: "debut", genre: "ソロ", minLinks: 8, dateProps: ["P2031"],
+    where: "VALUES ?job { wd:Q177220 wd:Q488205 wd:Q639669 } ?item wdt:P31 wd:Q5; wdt:P27 wd:Q17; wdt:P1412 wd:Q5287; wdt:P106 ?job." },
   { type: "company", kind: "founding", genre: "", minLinks: 2, dateProps: ["P571"],
     where: "?item wdt:P414 wd:Q217475; wdt:P17 wd:Q17." },
   // 商品ブランド（国内）：設立・発売日

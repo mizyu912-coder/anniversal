@@ -6,7 +6,7 @@ import AnnivList from "@/components/AnnivList";
 import { getEntities } from "@/lib/data";
 import { anniversariesInYear } from "@/lib/anniv";
 import { FEATURE_YEARS } from "@/lib/site";
-import { featureTitle, featureTypes } from "@/lib/feature";
+import { featureMetaTitle, featureTitle, featureTypes } from "@/lib/feature";
 import { ENTITY_TYPES } from "@/lib/types";
 import type { EntityType } from "@/lib/types";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const groups = load(+year, type as EntityType);
   const ns = groups.map(([n]) => `${n}周年`).slice(0, 5).join("・");
   return {
-    title: featureTitle(+year, type as EntityType),
+    title: featureMetaTitle(+year, type as EntityType, groups.map(([n]) => n)),
     description: `${year}年に${ns || "節目の周年"}を迎える${ENTITY_TYPES[type as EntityType]}をまとめました。記念日の日付と起算日も掲載。`,
     alternates: { canonical: `/feature/${year}/${type}/` },
   };
@@ -55,6 +55,9 @@ export default async function FeaturePage({ params }: Props) {
         </section>
       ))}
       <AdSlot />
+      <p>
+        <Link href={`/matome/${year}/`}>{year}年の周年まとめ（ジャンル別・節目別）を読む →</Link>
+      </p>
       <p>
         <Link href={`/year/${year}/`}>{year}年の周年をすべて見る →</Link>
       </p>

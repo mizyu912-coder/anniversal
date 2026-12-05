@@ -117,9 +117,9 @@ export default async function MilestonePage({ params }: Props) {
                 </li>
               ))}
             </ul>
-            {list.length > 15 && (
+            {list.length > 0 && (
               <p className="more">
-                <Link href={`/year/${year}/?n=${n}`}>
+                <Link href={`/milestone/${n}/${year}/`}>
                   {year}年に{n}周年を迎えるものをすべて見る
                 </Link>
               </p>
