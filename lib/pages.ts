@@ -96,12 +96,14 @@ export function bornYears(): number[] {
 
 /** 年×種別ページを作る組み合わせ（5件以上） */
 export const BORN_TYPE_MIN = 5;
-export function bornTypePairs(): { year: number; type: EntityType }[] {
-  const out: { year: number; type: EntityType }[] = [];
+/** 年×種別ページを検索結果に出す最低件数（これ未満は noindex・サイトマップ対象外） */
+export const BORN_TYPE_INDEX_MIN = 10;
+export function bornTypePairs(): { year: number; type: EntityType; count: number }[] {
+  const out: { year: number; type: EntityType; count: number }[] = [];
   for (const [year, list] of bornByYear()) {
     const counts = new Map<EntityType, number>();
     for (const e of list) counts.set(e.type, (counts.get(e.type) ?? 0) + 1);
-    for (const [type, c] of counts) if (c >= BORN_TYPE_MIN && type !== "character") out.push({ year, type });
+    for (const [type, c] of counts) if (c >= BORN_TYPE_MIN && type !== "character") out.push({ year, type, count: c });
   }
   return out.sort((a, b) => a.year - b.year);
 }

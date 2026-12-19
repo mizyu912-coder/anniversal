@@ -88,7 +88,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/born/">生まれ年から探す</Link>
               <Link href="/milestone/">節目別の特集</Link>
               <Link href="/feed.xml">RSS</Link>
-              <Link href="/about/">このサイトについて・情報提供</Link>
+              <Link href="/guide/">周年の数え方</Link>
+              <Link href="/about/">このサイトについて・運営者情報</Link>
+              <Link href="/contact/">お問い合わせ</Link>
               <Link href="/privacy/">プライバシーポリシー</Link>
             </nav>
             <p className="fine">

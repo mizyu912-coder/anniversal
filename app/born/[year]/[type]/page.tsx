@@ -3,7 +3,7 @@ import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
-import { bornByYear, bornTypePairs, bornVerb, mainBaseOf } from "@/lib/pages";
+import { BORN_TYPE_INDEX_MIN, bornByYear, bornTypePairs, bornVerb, mainBaseOf } from "@/lib/pages";
 import { itemListLd, wareki } from "@/lib/seo";
 import { BUILD_YEAR } from "@/lib/site";
 import { BASE_KINDS, ENTITY_TYPES } from "@/lib/types";
@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .map((e) => e.name)
       .join("、")}など${list.length}件。日付順の一覧と、${BUILD_YEAR}年に迎える周年を掲載。`,
     alternates: { canonical: `/born/${year}/${type}/` },
+    // 件数が少ない組み合わせは検索結果に出さない（薄いページを増やさないため）
+    ...(list.length < BORN_TYPE_INDEX_MIN ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

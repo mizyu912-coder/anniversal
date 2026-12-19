@@ -103,6 +103,8 @@ GitHubのリポジトリ設定 → Secrets and variables → Actions で以下�
 | AMAZON_TAG | AmazonアソシエイトのトラッキングID（任意） |
 | RAKUTEN_AFF_ID | 楽天アフィリエイトID（任意） |
 | REPORT_FORM_URL | 情報提供用のGoogleフォームURL（任意） |
+| OPERATOR_NAME | 運営者名（任意。未設定なら「ANNIVERSARY DATABASE 編集部」） |
+| CONTACT_EMAIL | お問い合わせページに出すメールアドレス（任意） |
 
 ## 流入のための自動処理
 

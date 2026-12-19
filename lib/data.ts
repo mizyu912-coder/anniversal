@@ -128,3 +128,17 @@ export function getSameYear(e: Entity, limit = 12): { year: number; list: Entity
   const list = (byYear.get(base.year!) ?? []).filter((x) => x.id !== e.id).slice(0, limit);
   return list.length ? { year: base.year!, list } : null;
 }
+
+/** 検索エンジンに載せる個別ページの最低知名度（Wikidataのサイトリンク数） */
+export const INDEX_MIN_POP = 15;
+
+/**
+ * 個別ページを検索結果に出す（index）かどうか。
+ * 手作業で登録・確認したデータか、概要文があり知名度が一定以上のものだけを対象にする。
+ * それ以外は日付だけの薄いページになりやすいため noindex にし、サイトマップにも載せない
+ * （AdSense「有用性の低いコンテンツ」対策）。ページ自体は検索・一覧から引き続き見られる。
+ */
+export function isIndexable(e: Entity): boolean {
+  if (e.pop >= MANUAL_POP) return true;
+  return !!e.summary && e.pop >= INDEX_MIN_POP && e.bases.some((b) => b.year !== null || b.kind === "birthday");
+}
