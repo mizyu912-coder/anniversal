@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import Spotlight from "@/components/Spotlight";
@@ -89,7 +90,7 @@ export default async function MilestonePage({ params }: Props) {
         title={`${n}周年を迎える注目の作品・ブランド`}
         items={all.slice(0, 10).map((a) => ({
           key: `${a.entityId}-${a.kind}`,
-          href: `/e/${a.entityId}/`,
+          href: a.page ? `/e/${a.entityId}/` : undefined,
           big: String(a.baseYear + n),
           unit: "年に",
           name: a.name,
@@ -109,7 +110,7 @@ export default async function MilestonePage({ params }: Props) {
               {list.slice(0, 15).map((a) => (
                 <li key={`${a.entityId}-${a.kind}`}>
                   <b className="nth milestone">{n}周年</b>
-                  <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                  <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                   <span className={`tag t-${a.type}`}>{label(a)}</span>
                   <small>
                     {when(a)}の{BASE_KINDS[a.kind]}から

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import { useEffect, useState } from "react";
 import { isMilestone } from "@/lib/anniv";
 import { BASE_KINDS, ENTITY_TYPES } from "@/lib/types";
@@ -12,6 +13,7 @@ interface Hit {
   label: string;
   milestone: boolean;
   p: number;
+  page: boolean;
 }
 
 /** 今日が記念日・誕生日のもの（閲覧日基準） */
@@ -31,9 +33,9 @@ export default function TodayList() {
         for (const i of index)
           for (const b of i.bases) {
             if (b.m !== m || b.d !== d) continue;
-            if (b.k === "birthday") out.push({ id: i.id, name: i.name, t: i.t, label: "誕生日", milestone: false, p: i.p });
+            if (b.k === "birthday") out.push({ id: i.id, name: i.name, t: i.t, label: "誕生日", milestone: false, p: i.p, page: !!i.g });
             else if (b.y !== null && y - b.y >= 1)
-              out.push({ id: i.id, name: i.name, t: i.t, label: `${BASE_KINDS[b.k]}${y - b.y}周年`, milestone: isMilestone(y - b.y), p: i.p });
+              out.push({ id: i.id, name: i.name, t: i.t, label: `${BASE_KINDS[b.k]}${y - b.y}周年`, milestone: isMilestone(y - b.y), p: i.p, page: !!i.g });
           }
         out.sort((a, b) => Number(b.milestone) - Number(a.milestone) || b.p - a.p);
         setHits(out.slice(0, 24));
@@ -51,9 +53,9 @@ export default function TodayList() {
         <ul className="chips">
           {hits.map((h) => (
             <li key={h.id + h.label}>
-              <Link href={`/e/${h.id}/`}>
+              <EntityLink id={h.id} page={h.page}>
                 {h.name} <span className={`tag t-${h.t}`}>{ENTITY_TYPES[h.t]}</span> <b className={h.milestone ? "hl" : ""}>{h.label}</b>
-              </Link>
+              </EntityLink>
             </li>
           ))}
         </ul>

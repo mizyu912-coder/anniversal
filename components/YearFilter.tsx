@@ -17,7 +17,7 @@ function allFromIndex(index: SearchItem[], year: number): Anniversary[] {
     for (const b of i.bases) {
       if (b.k === "birthday" || b.y === null || year - b.y < 1) continue;
       const n = year - b.y;
-      out.push({ entityId: i.id, name: i.name, type: i.t, kind: b.k, baseYear: b.y, month: b.m, day: b.d, n, milestone: isMilestone(n), pop: i.p });
+      out.push({ entityId: i.id, name: i.name, type: i.t, kind: b.k, baseYear: b.y, month: b.m, day: b.d, n, milestone: isMilestone(n), pop: i.p, page: !!i.g });
     }
   return sortByDate(out);
 }
@@ -142,7 +142,7 @@ export default function YearFilter({ items: milestoneItems, year }: { items: Ann
             title={`${year}年${month ? ` ${month}月` : ""}の注目の周年`}
             items={top.map((a) => ({
               key: key(a),
-              href: `/e/${a.entityId}/`,
+              href: a.page ? `/e/${a.entityId}/` : undefined,
               big: String(a.n),
               unit: "周年",
               name: a.name,

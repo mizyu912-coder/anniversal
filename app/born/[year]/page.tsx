@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
+import { hasPage } from "@/lib/entityPage";
 import AdSlot from "@/components/AdSlot";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
@@ -43,7 +45,7 @@ export default async function BornYearPage({ params }: Props) {
   const typePages = new Set(bornTypePairs().filter((p) => p.year === year).map((p) => p.type));
   return (
     <article className="article">
-      <JsonLd data={itemListLd(`${year}年に生まれた作品・ブランド・企業`, list.map((e) => ({ name: e.name, href: `/e/${e.id}/` })))} />
+      <JsonLd data={itemListLd(`${year}年に生まれた作品・ブランド・企業`, list.map((e) => ({ name: e.name, href: hasPage(e) ? `/e/${e.id}/` : undefined })))} />
       <Breadcrumb items={[["生まれ年から探す", "/born/"], [`${year}年`]]} />
       <p className="eyebrow">BORN IN {year}</p>
       <h1>
@@ -53,7 +55,7 @@ export default async function BornYearPage({ params }: Props) {
         {year}年に始まった・発売されたものは、{BUILD_YEAR}年で{BUILD_YEAR - year}周年を迎えます。
         {list.slice(0, 3).map((e, k) => (
           <span key={e.id}>
-            <Link href={`/e/${e.id}/`}>{e.name}</Link>
+            <EntityLink id={e.id} page={hasPage(e)}>{e.name}</EntityLink>
             {k < Math.min(list.length, 3) - 1 ? "、" : ""}
           </span>
         ))}
@@ -90,7 +92,7 @@ export default async function BornYearPage({ params }: Props) {
                 const b = mainBaseOf(e)!;
                 return (
                   <li key={e.id}>
-                    <Link href={`/e/${e.id}/`}>{e.name}</Link>
+                    <EntityLink id={e.id} page={hasPage(e)}>{e.name}</EntityLink>
                     <small>
                       {b.month ? `${b.month}月${b.day ? `${b.day}日` : ""}` : ""}
                       {BASE_KINDS[b.kind]}

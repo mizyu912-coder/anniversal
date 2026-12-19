@@ -4,6 +4,9 @@ import Papa from "papaparse";
 import { BASE_KINDS, ENTITY_TYPES } from "./types";
 import type { Base, BaseKind, Entity, EntityType, Precision, SearchItem } from "./types";
 import { normalize } from "./normalize";
+import { MANUAL_POP, hasPage } from "./entityPage";
+
+export { hasPage, isIndexable } from "./entityPage";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
@@ -11,8 +14,6 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const ENTITY_FILES = ["entities.csv", "import/wikidata-entities.csv"];
 const BASE_FILES = ["bases.csv", "import/wikidata-bases.csv"];
 
-/** 手作業で登録したデータの知名度（厳選した有名作品なので上位に出す） */
-const MANUAL_POP = 100;
 
 function readCsv(file: string): Record<string, string>[] {
   const full = path.join(DATA_DIR, file);
@@ -104,6 +105,7 @@ export function buildSearchIndex(): SearchItem[] {
     name: e.name,
     keys: normalize([e.name, e.kana, ...e.aliases].join(" ")),
     p: e.pop,
+    ...(hasPage(e) ? { g: 1 as const } : {}),
     bases: e.bases.map((b) => ({ k: b.kind, y: b.year, m: b.month, d: b.day })),
   }));
 }
@@ -129,16 +131,3 @@ export function getSameYear(e: Entity, limit = 12): { year: number; list: Entity
   return list.length ? { year: base.year!, list } : null;
 }
 
-/** 検索エンジンに載せる個別ページの最低知名度（Wikidataのサイトリンク数） */
-export const INDEX_MIN_POP = 15;
-
-/**
- * 個別ページを検索結果に出す（index）かどうか。
- * 手作業で登録・確認したデータか、概要文があり知名度が一定以上のものだけを対象にする。
- * それ以外は日付だけの薄いページになりやすいため noindex にし、サイトマップにも載せない
- * （AdSense「有用性の低いコンテンツ」対策）。ページ自体は検索・一覧から引き続き見られる。
- */
-export function isIndexable(e: Entity): boolean {
-  if (e.pop >= MANUAL_POP) return true;
-  return !!e.summary && e.pop >= INDEX_MIN_POP && e.bases.some((b) => b.year !== null || b.kind === "birthday");
-}

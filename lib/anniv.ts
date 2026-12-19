@@ -1,4 +1,5 @@
 import type { Base, Entity, Anniversary } from "./types";
+import { hasPage } from "./entityPage";
 
 /** 節目の周年: 1周年と5の倍数 */
 export function isMilestone(n: number): boolean {
@@ -20,6 +21,7 @@ export function anniversaryOf(entity: Entity, base: Base, year: number): Anniver
     n,
     milestone: isMilestone(n),
     pop: entity.pop,
+    page: hasPage(entity),
   };
 }
 

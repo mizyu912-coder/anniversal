@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getEntities, isIndexable } from "@/lib/data";
+import { getEntities, hasPage, isIndexable } from "@/lib/data";
 import { FEATURE_YEARS, MILESTONES, SITE_URL, yearRange } from "@/lib/site";
 import { featureTypes } from "@/lib/feature";
 import { milestoneList } from "@/lib/milestone";
@@ -31,6 +31,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const y of bornYears()) if ((bornByYear().get(y)?.length ?? 0) >= 5) pages.push(`/born/${y}/`);
   for (const p of bornTypePairs()) if (p.count >= BORN_TYPE_INDEX_MIN) pages.push(`/born/${p.year}/${p.type}/`);
   // 薄い個別ページ（noindex）は載せない
-  for (const e of getEntities()) if (isIndexable(e)) pages.push(`/e/${e.id}/`);
+  for (const e of getEntities()) if (hasPage(e) && isIndexable(e)) pages.push(`/e/${e.id}/`);
   return pages.map((p) => ({ url: u(p), lastModified }));
 }

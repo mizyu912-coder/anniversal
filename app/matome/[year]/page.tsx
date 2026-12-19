@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import JsonLd from "@/components/JsonLd";
@@ -88,7 +89,7 @@ export default async function MatomePage({ params }: Props) {
         {year}年は、
         {top.map((a, i) => (
           <span key={a.entityId + a.kind}>
-            <Link href={`/e/${a.entityId}/`}>{a.name}</Link>が{a.n}周年
+            <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>が{a.n}周年
             {i < top.length - 1 ? "、" : ""}
           </span>
         ))}
@@ -96,7 +97,7 @@ export default async function MatomePage({ params }: Props) {
       </p>
 
       <JsonLd data={faqLd(faq)} />
-      <JsonLd data={itemListLd(`${year}年に周年を迎える主な作品・ブランド・企業`, sortByPop(all).map((a) => ({ name: `${a.name}（${a.n}周年）`, href: `/e/${a.entityId}/` })))} />
+      <JsonLd data={itemListLd(`${year}年に周年を迎える主な作品・ブランド・企業`, sortByPop(all).map((a) => ({ name: `${a.name}（${a.n}周年）`, href: a.page ? `/e/${a.entityId}/` : undefined })))} />
       <nav className="month-index" aria-label="目次">
         <h2>目次</h2>
         <ul>
@@ -156,7 +157,7 @@ export default async function MatomePage({ params }: Props) {
                     {r.list.slice(0, 3).map((a, i) => (
                       <span key={a.entityId}>
                         {i > 0 && "、"}
-                        <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                        <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                       </span>
                     ))}
                   </td>
@@ -174,7 +175,7 @@ export default async function MatomePage({ params }: Props) {
             {big.map((a) => (
               <li key={a.entityId + a.kind}>
                 <b className="nth milestone">{a.n}周年</b>
-                <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                 <span className={`tag t-${a.type}`}>{label(a.type)}</span>
                 <small>
                   {when(a)}の{BASE_KINDS[a.kind]}から{a.n}年
@@ -194,7 +195,7 @@ export default async function MatomePage({ params }: Props) {
               {list.map((a) => (
                 <li key={a.entityId + a.kind}>
                   <b className="nth milestone">{a.n}周年</b>
-                  <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                  <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                   <small>
                     {when(a)}の{BASE_KINDS[a.kind]}から{a.n}年
                   </small>
@@ -215,7 +216,7 @@ export default async function MatomePage({ params }: Props) {
           <ul className="article-list">
             {list.map((a) => (
               <li key={a.entityId + a.kind}>
-                <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                 <span className={`tag t-${a.type}`}>{label(a.type)}</span>
                 <small>
                   {when(a)}の{BASE_KINDS[a.kind]}

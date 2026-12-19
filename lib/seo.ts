@@ -18,7 +18,7 @@ export function breadcrumbLd(items: Crumb[]) {
 }
 
 /** 一覧ページ用の ItemList（上位のみ） */
-export function itemListLd(name: string, items: { name: string; href: string }[], limit = 30) {
+export function itemListLd(name: string, items: { name: string; href?: string }[], limit = 30) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -28,7 +28,7 @@ export function itemListLd(name: string, items: { name: string; href: string }[]
       "@type": "ListItem",
       position: i + 1,
       name: x.name,
-      url: `${SITE_URL}${x.href}`,
+      ...(x.href ? { url: `${SITE_URL}${x.href}` } : {}),
     })),
   };
 }

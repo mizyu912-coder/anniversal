@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
+import { hasPage } from "@/lib/entityPage";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import AffiliateLinks from "@/components/AffiliateLinks";
@@ -14,7 +16,8 @@ type Props = { params: Promise<{ id: string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return getEntities().map((e) => ({ id: e.id }));
+  // 個別ページは hasPage の範囲だけ作る（lib/entityPage.ts の PAGE_MODE）
+  return getEntities().filter(hasPage).map((e) => ({ id: e.id }));
 }
 
 function mainBase(e: Entity) {
@@ -165,7 +168,7 @@ export default async function EntityPage({ params }: Props) {
               <tr>
                 <th>原作・関連</th>
                 <td>
-                  <Link href={`/e/${parent.id}/`}>{parent.name}</Link>
+                  <EntityLink id={parent.id} page={hasPage(parent)}>{parent.name}</EntityLink>
                 </td>
               </tr>
             )}
@@ -213,9 +216,9 @@ export default async function EntityPage({ params }: Props) {
           <ul className="grid">
             {children.map((c) => (
               <li key={c.id}>
-                <Link href={`/e/${c.id}/`}>
+                <EntityLink id={c.id} page={hasPage(c)}>
                   {c.name} <span className={`tag t-${c.type}`}>{ENTITY_TYPES[c.type]}</span>
-                </Link>
+                </EntityLink>
               </li>
             ))}
           </ul>
@@ -232,9 +235,9 @@ export default async function EntityPage({ params }: Props) {
           <ul className="grid">
             {sameYear.list.map((c) => (
               <li key={c.id}>
-                <Link href={`/e/${c.id}/`}>
+                <EntityLink id={c.id} page={hasPage(c)}>
                   {c.name} <span className={`tag t-${c.type}`}>{ENTITY_TYPES[c.type]}</span>
-                </Link>
+                </EntityLink>
               </li>
             ))}
           </ul>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import { BASE_KINDS, ENTITY_TYPES } from "@/lib/types";
 import type { Anniversary } from "@/lib/types";
 
@@ -16,7 +17,7 @@ export default function AnnivList({ items, showType = true }: { items: Anniversa
           <span className="date">{dateLabel(a)}</span>
           <span className={`nth${a.milestone ? " milestone" : ""}`}>{a.n}周年</span>
           <span className="name">
-            <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+            <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
             <small>
               {showType && <span className={`tag t-${a.type}`}>{ENTITY_TYPES[a.type]}</span>}
               {BASE_KINDS[a.kind]}（{a.baseYear}年）

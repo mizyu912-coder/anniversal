@@ -70,6 +70,8 @@ export interface Anniversary {
   n: number;
   milestone: boolean;
   pop: number;
+  /** 個別ページがあるか */
+  page: boolean;
 }
 
 /** 逆引き検索用インデックスの1件（クライアントに配信） */
@@ -80,5 +82,7 @@ export interface SearchItem {
   keys: string;
   /** 知名度 */
   p: number;
+  /** 個別ページがあれば 1 */
+  g?: 1;
   bases: { k: BaseKind; y: number | null; m: number | null; d: number | null }[];
 }

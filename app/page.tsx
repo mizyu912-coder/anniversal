@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import TodayList from "@/components/TodayList";
 import JsonLd from "@/components/JsonLd";
 import { websiteLd } from "@/lib/seo";
@@ -67,7 +68,7 @@ export default function Home() {
         <ul className="medal-grid">
           {big.map((a) => (
             <li key={a.entityId + a.kind}>
-              <Link href={`/e/${a.entityId}/`} className="medal-card">
+              <EntityLink id={a.entityId} page={a.page} className="medal-card">
                 <span className={`medal n${a.n >= 50 ? "gold" : a.n >= 25 ? "silver" : "bronze"}`}>
                   <b>{a.n}</b>
                   <small>th</small>
@@ -80,7 +81,7 @@ export default function Home() {
                     {a.day ? `${a.day}日` : ""}〜
                   </small>
                 </span>
-              </Link>
+              </EntityLink>
             </li>
           ))}
         </ul>

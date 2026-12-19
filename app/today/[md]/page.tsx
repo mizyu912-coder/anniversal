@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import AdSlot from "@/components/AdSlot";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
@@ -39,7 +40,7 @@ function List({ items }: { items: DayItem[] }) {
           <span className="date">{x.baseYear ? `${x.baseYear}年` : ""}</span>
           <span>{x.n && <span className={`nth${x.milestone ? " milestone" : ""}`}>{x.n}周年</span>}</span>
           <span className="name">
-            <Link href={`/e/${x.id}/`}>{x.name}</Link>
+            <EntityLink id={x.id} page={x.page}>{x.name}</EntityLink>
             <small>
               <span className={`tag t-${x.type}`}>{ENTITY_TYPES[x.type]}</span>
               {BASE_KINDS[x.kind]}
@@ -59,7 +60,7 @@ export default async function DayPage({ params }: Props) {
   const lead = anniv.slice(0, 3);
   return (
     <article className="article">
-      <JsonLd data={itemListLd(`${month}月${day}日が記念日の作品・ブランド・企業`, anniv.map((x) => ({ name: x.name, href: `/e/${x.id}/` })))} />
+      <JsonLd data={itemListLd(`${month}月${day}日が記念日の作品・ブランド・企業`, anniv.map((x) => ({ name: x.name, href: x.page ? `/e/${x.id}/` : undefined })))} />
       <Breadcrumb items={[["今日は何の日", "/today/"], [`${month}月`, `/calendar/${month}/`], [`${day}日`]]} />
       <p className="eyebrow">
         {String(month).padStart(2, "0")}.{String(day).padStart(2, "0")}
@@ -71,14 +72,14 @@ export default async function DayPage({ params }: Props) {
         {month}月{day}日は、
         {lead.map((x, i) => (
           <span key={x.id + x.kind}>
-            <Link href={`/e/${x.id}/`}>{x.name}</Link>の{BASE_KINDS[x.kind]}日{x.baseYear ? `（${x.baseYear}年）` : ""}
+            <EntityLink id={x.id} page={x.page}>{x.name}</EntityLink>の{BASE_KINDS[x.kind]}日{x.baseYear ? `（${x.baseYear}年）` : ""}
             {i < lead.length - 1 ? "、" : ""}
           </span>
         ))}
         {lead.length > 0 ? "です。" : ""}
         {birthdays.length > 0 && (
           <>
-            また、<Link href={`/e/${birthdays[0].id}/`}>{birthdays[0].name}</Link>
+            また、<EntityLink id={birthdays[0].id} page={birthdays[0].page}>{birthdays[0].name}</EntityLink>
             {birthdays.length > 1 ? `など${birthdays.length}人のキャラクター` : ""}の誕生日でもあります。
           </>
         )}
@@ -121,7 +122,7 @@ export default async function DayPage({ params }: Props) {
           <ul className="grid">
             {birthdays.map((x) => (
               <li key={x.id}>
-                <Link href={`/e/${x.id}/`}>{x.name}</Link>
+                <EntityLink id={x.id} page={x.page}>{x.name}</EntityLink>
               </li>
             ))}
           </ul>
