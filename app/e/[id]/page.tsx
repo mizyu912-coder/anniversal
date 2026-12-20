@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
+import { hasPage } from "@/lib/entityPage";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import AffiliateLinks from "@/components/AffiliateLinks";
 import Countdown from "@/components/Countdown";
-import { getChildren, getEntities, getEntity, getSameYear } from "@/lib/data";
+import { getChildren, getEntities, getEntity, getSameYear, isIndexable } from "@/lib/data";
 import { formatDate, isMilestone, nextMilestone } from "@/lib/anniv";
 import { BASE_KINDS, ENTITY_TYPES } from "@/lib/types";
 import type { Entity } from "@/lib/types";
@@ -14,7 +16,8 @@ type Props = { params: Promise<{ id: string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return getEntities().map((e) => ({ id: e.id }));
+  // 個別ページは hasPage の範囲だけ作る（lib/entityPage.ts の PAGE_MODE）
+  return getEntities().filter(hasPage).map((e) => ({ id: e.id }));
 }
 
 function mainBase(e: Entity) {
@@ -39,7 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? `${e.name}は何周年？${nm.year}年に${nm.n}周年`
         : `${e.name}は何周年？周年はいつ？`;
   const description = nm && b ? `${desc.replace(/。今後の.*$/, "")}。次の節目は${nm.year}年の${nm.n}周年。今後の周年の年月日とカウントダウンを掲載。` : desc;
-  return { title, description, alternates: { canonical: `/e/${e.id}/` } };
+  return {
+    title,
+    description,
+    alternates: { canonical: `/e/${e.id}/` },
+    // 概要文がない・知名度が低いページは検索結果に出さない（薄いページを増やさないため）
+    ...(isIndexable(e) ? {} : { robots: { index: false, follow: true } }),
+  };
 }
 
 function jsonLd(e: Entity) {
@@ -159,7 +168,7 @@ export default async function EntityPage({ params }: Props) {
               <tr>
                 <th>原作・関連</th>
                 <td>
-                  <Link href={`/e/${parent.id}/`}>{parent.name}</Link>
+                  <EntityLink id={parent.id} page={hasPage(parent)}>{parent.name}</EntityLink>
                 </td>
               </tr>
             )}
@@ -177,7 +186,7 @@ export default async function EntityPage({ params }: Props) {
         </table>
       </section>
 
-      <AdSlot />
+      {isIndexable(e) && <AdSlot />}
 
       {years.length > 0 && (
         <section className="card">
@@ -207,9 +216,9 @@ export default async function EntityPage({ params }: Props) {
           <ul className="grid">
             {children.map((c) => (
               <li key={c.id}>
-                <Link href={`/e/${c.id}/`}>
+                <EntityLink id={c.id} page={hasPage(c)}>
                   {c.name} <span className={`tag t-${c.type}`}>{ENTITY_TYPES[c.type]}</span>
-                </Link>
+                </EntityLink>
               </li>
             ))}
           </ul>
@@ -226,9 +235,9 @@ export default async function EntityPage({ params }: Props) {
           <ul className="grid">
             {sameYear.list.map((c) => (
               <li key={c.id}>
-                <Link href={`/e/${c.id}/`}>
+                <EntityLink id={c.id} page={hasPage(c)}>
                   {c.name} <span className={`tag t-${c.type}`}>{ENTITY_TYPES[c.type]}</span>
-                </Link>
+                </EntityLink>
               </li>
             ))}
           </ul>

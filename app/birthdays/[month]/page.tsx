@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import { entriesInMonth, MONTHS } from "@/lib/calendar";
 import { getEntity } from "@/lib/data";
@@ -67,7 +68,7 @@ export default async function BirthdaysMonth({ params }: Props) {
         title={`${month}月生まれの人気キャラクター`}
         items={pop.slice(0, 6).map(({ x }) => ({
           key: x.id,
-          href: `/e/${x.id}/`,
+          href: x.page ? `/e/${x.id}/` : undefined,
           big: `${month}/${x.day}`,
           unit: "誕生日",
           name: x.name,
@@ -87,7 +88,7 @@ export default async function BirthdaysMonth({ params }: Props) {
               </span>
               <span className="nth">誕生日</span>
               <span className="name">
-                <Link href={`/e/${x.id}/`}>{x.name}</Link>
+                <EntityLink id={x.id} page={x.page}>{x.name}</EntityLink>
                 {parent && <small>{parent.name}</small>}
               </span>
             </li>

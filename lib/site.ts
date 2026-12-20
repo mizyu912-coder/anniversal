@@ -20,3 +20,8 @@ export const RAKUTEN_AFF_ID = process.env.NEXT_PUBLIC_RAKUTEN_AFF_ID || "";
 
 /** 節目別特集（/milestone/N/）で扱う周年 */
 export const MILESTONES = [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100];
+
+/** 運営者名（About・お問い合わせに表示）。個人名や屋号を出す場合は OPERATOR_NAME 変数で設定 */
+export const OPERATOR_NAME = process.env.NEXT_PUBLIC_OPERATOR_NAME || `${SITE_NAME} 編集部`;
+/** お問い合わせ用メールアドレス（任意） */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";

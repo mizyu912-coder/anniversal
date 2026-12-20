@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalize } from "@/lib/normalize";
 import { kanaToRomaji } from "@/lib/romaji";
@@ -68,9 +69,9 @@ export default function SearchClient() {
       <ul className="result-list">
         {results.map((r) => (
           <li key={r.id}>
-            <Link href={`/e/${r.id}/`}>
+            <EntityLink id={r.id} page={!!r.g}>
               <strong>{r.name}</strong> <span className={`tag t-${r.t}`}>{ENTITY_TYPES[r.t]}</span>
-            </Link>
+            </EntityLink>
             {r.bases.map((b) => {
               if (b.k === "birthday")
                 return (

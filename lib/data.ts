@@ -4,6 +4,9 @@ import Papa from "papaparse";
 import { BASE_KINDS, ENTITY_TYPES } from "./types";
 import type { Base, BaseKind, Entity, EntityType, Precision, SearchItem } from "./types";
 import { normalize } from "./normalize";
+import { MANUAL_POP, hasPage } from "./entityPage";
+
+export { hasPage, isIndexable } from "./entityPage";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
@@ -11,8 +14,6 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const ENTITY_FILES = ["entities.csv", "import/wikidata-entities.csv"];
 const BASE_FILES = ["bases.csv", "import/wikidata-bases.csv"];
 
-/** 手作業で登録したデータの知名度（厳選した有名作品なので上位に出す） */
-const MANUAL_POP = 100;
 
 function readCsv(file: string): Record<string, string>[] {
   const full = path.join(DATA_DIR, file);
@@ -104,6 +105,7 @@ export function buildSearchIndex(): SearchItem[] {
     name: e.name,
     keys: normalize([e.name, e.kana, ...e.aliases].join(" ")),
     p: e.pop,
+    ...(hasPage(e) ? { g: 1 as const } : {}),
     bases: e.bases.map((b) => ({ k: b.kind, y: b.year, m: b.month, d: b.day })),
   }));
 }
@@ -128,3 +130,4 @@ export function getSameYear(e: Entity, limit = 12): { year: number; list: Entity
   const list = (byYear.get(base.year!) ?? []).filter((x) => x.id !== e.id).slice(0, limit);
   return list.length ? { year: base.year!, list } : null;
 }
+

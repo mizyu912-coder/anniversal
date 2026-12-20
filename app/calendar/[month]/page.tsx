@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import NthThisYear from "@/components/NthThisYear";
 import { entriesInMonth, MONTHS } from "@/lib/calendar";
@@ -43,7 +44,7 @@ export default async function CalendarMonth({ params }: Props) {
             <span className="date">{x.day ? `${month}/${x.day}` : `${month}月`}</span>
             <span>{x.baseYear !== null && <NthThisYear baseYear={x.baseYear} />}</span>
             <span className="name">
-              <Link href={`/e/${x.id}/`}>{x.name}</Link>
+              <EntityLink id={x.id} page={x.page}>{x.name}</EntityLink>
               <small>
                 <span className={`tag t-${x.type}`}>{ENTITY_TYPES[x.type]}</span>
                 {BASE_KINDS[x.kind]}（{x.baseYear}年）

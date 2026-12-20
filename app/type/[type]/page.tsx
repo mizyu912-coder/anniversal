@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
+import { hasPage } from "@/lib/entityPage";
 import AdSlot from "@/components/AdSlot";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
@@ -50,7 +52,7 @@ export default async function TypePage({ params }: Props) {
     .reverse();
   return (
     <>
-      <JsonLd data={itemListLd(`人気の${label}`, list.map((e) => ({ name: e.name, href: `/e/${e.id}/` })))} />
+      <JsonLd data={itemListLd(`人気の${label}`, list.map((e) => ({ name: e.name, href: hasPage(e) ? `/e/${e.id}/` : undefined })))} />
       <Breadcrumb items={[[label]]} />
       <h1>{type === "character" ? "キャラクターの誕生日一覧" : `${label}の周年一覧`}</h1>
       <p>
@@ -80,7 +82,7 @@ export default async function TypePage({ params }: Props) {
                 <span className="date">{b ? (b.year ? `${b.year}年` : b.month ? `${b.month}/${b.day}` : "") : ""}</span>
                 <span>{n !== null && n >= 1 && <span className={`nth${n % 5 === 0 ? " milestone" : ""}`}>{n}周年</span>}</span>
                 <span className="name">
-                  <Link href={`/e/${e.id}/`}>{e.name}</Link>
+                  <EntityLink id={e.id} page={hasPage(e)}>{e.name}</EntityLink>
                   {b && <small>{BASE_KINDS[b.kind]}</small>}
                 </span>
               </li>

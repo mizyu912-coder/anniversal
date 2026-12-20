@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import Spotlight from "@/components/Spotlight";
@@ -67,7 +68,7 @@ export default async function MonthlyPage({ params }: Props) {
             {year}年{month}月は、
             {top.slice(0, 3).map((a, i) => (
               <span key={a.entityId}>
-                <Link href={`/e/${a.entityId}/`}>{a.name}</Link>が{a.n}周年{i < Math.min(3, top.length) - 1 ? "、" : ""}
+                <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>が{a.n}周年{i < Math.min(3, top.length) - 1 ? "、" : ""}
               </span>
             ))}
             を迎えます。ほかにも{all.length}件の節目があります。ここでは注目の10件と、日付順の一覧を紹介します。
@@ -77,7 +78,7 @@ export default async function MonthlyPage({ params }: Props) {
             title={`${month}月の注目の周年`}
             items={top.map((a) => ({
               key: a.entityId,
-              href: `/e/${a.entityId}/`,
+              href: a.page ? `/e/${a.entityId}/` : undefined,
               big: String(a.n),
               unit: "周年",
               name: a.name,
@@ -93,7 +94,7 @@ export default async function MonthlyPage({ params }: Props) {
                 {rest.map((a) => (
                   <li key={a.entityId}>
                     <b className="nth milestone">{a.n}周年</b>
-                    <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                    <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                     <span className={`tag t-${a.type}`}>{label(a)}</span>
                     <small>
                       {when(a)}の{BASE_KINDS[a.kind]}から{a.n}年

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EntityLink from "@/components/EntityLink";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 import JsonLd from "@/components/JsonLd";
@@ -66,7 +67,7 @@ export default async function MilestoneYearPage({ params }: Props) {
           "該当するデータはまだありません。"
         )}
       </p>
-      <JsonLd data={itemListLd(milestoneYearTitle(year, n), list.map((a) => ({ name: a.name, href: `/e/${a.entityId}/` })))} />
+      <JsonLd data={itemListLd(milestoneYearTitle(year, n), list.map((a) => ({ name: a.name, href: a.page ? `/e/${a.entityId}/` : undefined })))} />
 
       <nav className="month-index" aria-label="ほかの年">
         <ul>
@@ -84,7 +85,7 @@ export default async function MilestoneYearPage({ params }: Props) {
         title={`${year}年に${n}周年を迎える注目の作品・ブランド`}
         items={list.slice(0, 6).map((a) => ({
           key: `${a.entityId}-${a.kind}`,
-          href: `/e/${a.entityId}/`,
+          href: a.page ? `/e/${a.entityId}/` : undefined,
           big: String(n),
           unit: "周年",
           name: a.name,
@@ -117,7 +118,7 @@ export default async function MilestoneYearPage({ params }: Props) {
             {l.slice(0, 30).map((a) => (
               <li key={`${a.entityId}-${a.kind}`}>
                 <b className="nth milestone">{n}周年</b>
-                <Link href={`/e/${a.entityId}/`}>{a.name}</Link>
+                <EntityLink id={a.entityId} page={a.page}>{a.name}</EntityLink>
                 <small>
                   {when(a)}の{BASE_KINDS[a.kind]}
                 </small>
